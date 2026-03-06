@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real-time Transcript</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border: 1px solid #ddd;
+            overflow: hidden;
+        }
+
+        .header {
+            background: #333;
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #4ade80;
+        }
+
+        .status-indicator.disconnected {
+            background: #ef4444;
+        }
+
+        .transcript-container {
+            height: 600px;
+            overflow-y: auto;
+            padding: 15px 20px;
+            background: #fff;
+        }
+
+        .transcript-entry {
+            background: #fafafa;
+            padding: 12px;
+            margin-bottom: 10px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .transcript-entry.agent {
+            border-left: 3px solid #3b82f6;
+        }
+
+        .transcript-entry.customer {
+            border-left: 3px solid #10b981;
+        }
+
+        .transcript-entry.partial {
+            opacity: 0.7;
+            border-left-style: dashed;
+        }
+
+        .transcript-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .participant-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            border: 1px solid;
+        }
+
+        .participant-badge.agent {
+            background: #e3f2fd;
+            color: #1976d2;
+            border-color: #1976d2;
+        }
+
+        .participant-badge.customer {
+            background: #e8f5e9;
+            color: #388e3c;
+            border-color: #388e3c;
+        }
+
+        .transcript-content {
+            font-size: 15px;
+            line-height: 1.6;
+            color: #1f2937;
+            margin-bottom: 8px;
+        }
+
+        .transcript-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        .sentiment {
+            display: inline-block;
+            padding: 2px 6px;
+            font-weight: 500;
+            border: 1px solid;
+        }
+
+        .sentiment.positive {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border-color: #2e7d32;
+        }
+
+        .sentiment.negative {
+            background: #ffebee;
+            color: #c62828;
+            border-color: #c62828;
+        }
+
+        .sentiment.neutral {
+            background: #f5f5f5;
+            color: #616161;
+            border-color: #9e9e9e;
+        }
+
+        .issues-badge {
+            display: inline-block;
+            padding: 2px 6px;
+            background: #fff3e0;
+            color: #e65100;
+            font-size: 11px;
+            margin-left: 8px;
+            border: 1px solid #e65100;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #9ca3af;
+        }
+
+        .empty-state svg {
+            width: 64px;
+            height: 64px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        /* Scrollbar styling */
+        .transcript-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .transcript-container::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        .transcript-container::-webkit-scrollbar-thumb {
+            background: #999;
+        }
+
+        .transcript-container::-webkit-scrollbar-thumb:hover {
+            background: #777;
+        }
+
+        .live-caption-section {
+            background: #000;
+            padding: 25px;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            border-bottom: 2px solid #10b981;
+        }
+
+        .live-caption-label {
+            position: absolute;
+            top: 8px;
+            left: 15px;
+            font-size: 11px;
+            color: #10b981;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .live-caption-text {
+            font-size: 24px;
+            font-weight: 400;
+            color: white;
+            text-align: center;
+            line-height: 1.4;
+            max-width: 800px;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            word-wrap: break-word;
+        }
+
+        .live-caption-text.empty {
+            color: #999;
+            font-style: italic;
+            font-size: 18px;
+        }
+
+        .live-caption-text.partial {
+            opacity: 0.8;
+        }
+
+        .live-caption-meta {
+            position: absolute;
+            bottom: 8px;
+            right: 15px;
+            font-size: 10px;
+            color: #999;
+            display: flex;
+            gap: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Real-time Transcript</h1>
+            <div class="status">
+                <span class="status-indicator" id="statusIndicator"></span>
+                <span id="statusText">Connecting...</span>
+            </div>
+        </div>
+        <div class="live-caption-section" id="liveCaptionSection">
+            <div class="live-caption-label">Live Caption</div>
+            <div class="live-caption-text empty" id="liveCaptionText">Waiting for customer transcript...</div>
+            <div class="live-caption-meta" id="liveCaptionMeta"></div>
+        </div>
+        <div class="transcript-container" id="transcriptContainer">
+            <div class="empty-state">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                </svg>
+                <p>Waiting for transcript data...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const transcriptContainer = document.getElementById('transcriptContainer');
+        const statusIndicator = document.getElementById('statusIndicator');
+        const statusText = document.getElementById('statusText');
+        const liveCaptionText = document.getElementById('liveCaptionText');
+        const liveCaptionMeta = document.getElementById('liveCaptionMeta');
+        
+        let eventSource = null;
+        const partialTranscripts = new Map(); // Track partial transcripts by ID
+        let currentCustomerTranscript = null; // Track current customer transcript for live caption
+
+        function updateStatus(connected) {
+            if (connected) {
+                statusIndicator.classList.remove('disconnected');
+                statusText.textContent = 'Connected';
+            } else {
+                statusIndicator.classList.add('disconnected');
+                statusText.textContent = 'Disconnected';
+            }
+        }
+
+        function formatTimestamp(timeString) {
+            if (!timeString) return new Date().toLocaleTimeString();
+            try {
+                const date = new Date(timeString);
+                return date.toLocaleTimeString();
+            } catch {
+                return new Date().toLocaleTimeString();
+            }
+        }
+
+        function getSentimentClass(sentiment) {
+            if (!sentiment) return '';
+            const lower = sentiment.toLowerCase();
+            if (lower === 'positive') return 'positive';
+            if (lower === 'negative') return 'negative';
+            return 'neutral';
+        }
+
+        function extractSegments(data) {
+            // Handle different data formats
+            let segments = [];
+            
+            // If data has Records (Kinesis format), extract from each record
+            if (data.Records && Array.isArray(data.Records)) {
+                for (const record of data.Records) {
+                    if (record.kinesis && record.kinesis.data) {
+                        try {
+                            // Decode base64
+                            const decoded = atob(record.kinesis.data);
+                            const parsed = JSON.parse(decoded);
+                            if (parsed.Segments && Array.isArray(parsed.Segments)) {
+                                segments.push(...parsed.Segments);
+                            }
+                        } catch (e) {
+                            console.error('Error decoding Kinesis record:', e);
+                        }
+                    }
+                }
+            }
+            // If data has Segments directly
+            else if (data.Segments && Array.isArray(data.Segments)) {
+                segments = data.Segments;
+            }
+            // If data is a single segment
+            else if (data.Utterance || data.Transcript) {
+                segments = [data];
+            }
+            
+            return segments;
+        }
+
+        function createTranscriptEntry(segment, isPartial = false) {
+            const utterance = segment.Utterance || segment.Transcript;
+            if (!utterance) return null;
+
+            const participantId = utterance.ParticipantId || utterance.ParticipantRole || 'UNKNOWN';
+            const participantRole = utterance.ParticipantRole || participantId;
+            const isAgent = participantRole === 'AGENT';
+            
+            const content = utterance.Content || utterance.PartialContent || '';
+            const transcriptId = utterance.TranscriptId || utterance.Id;
+            const timestamp = utterance.Time?.AbsoluteTime || new Date().toISOString();
+            const sentiment = utterance.Sentiment;
+            const issues = utterance.IssuesDetected || [];
+
+            const entry = document.createElement('div');
+            entry.className = `transcript-entry ${isAgent ? 'agent' : 'customer'} ${isPartial ? 'partial' : ''}`;
+            if (transcriptId) {
+                entry.dataset.transcriptId = transcriptId;
+            }
+
+            // Header with participant badge
+            const header = document.createElement('div');
+            header.className = 'transcript-header';
+            
+            const badge = document.createElement('span');
+            badge.className = `participant-badge ${isAgent ? 'agent' : 'customer'}`;
+            badge.textContent = participantRole;
+            header.appendChild(badge);
+            entry.appendChild(header);
+
+            // Content
+            const contentEl = document.createElement('div');
+            contentEl.className = 'transcript-content';
+            contentEl.textContent = content;
+            entry.appendChild(contentEl);
+
+            // Meta information
+            const meta = document.createElement('div');
+            meta.className = 'transcript-meta';
+            
+            const timeEl = document.createElement('span');
+            timeEl.textContent = formatTimestamp(timestamp);
+            meta.appendChild(timeEl);
+
+            const rightMeta = document.createElement('span');
+            if (sentiment) {
+                const sentimentEl = document.createElement('span');
+                sentimentEl.className = `sentiment ${getSentimentClass(sentiment)}`;
+                sentimentEl.textContent = sentiment;
+                rightMeta.appendChild(sentimentEl);
+            }
+            if (issues.length > 0) {
+                const issuesEl = document.createElement('span');
+                issuesEl.className = 'issues-badge';
+                issuesEl.textContent = `${issues.length} issue${issues.length > 1 ? 's' : ''}`;
+                rightMeta.appendChild(issuesEl);
+            }
+            if (isPartial) {
+                const partialEl = document.createElement('span');
+                partialEl.style.color = '#9ca3af';
+                partialEl.style.fontStyle = 'italic';
+                partialEl.textContent = ' (updating...)';
+                rightMeta.appendChild(partialEl);
+            }
+            
+            meta.appendChild(rightMeta);
+            entry.appendChild(meta);
+
+            return entry;
+        }
+
+        function updateLiveCaption(utterance, isPartial = false) {
+            const content = utterance.Content || utterance.PartialContent || '';
+            const timestamp = utterance.Time?.AbsoluteTime;
+            
+            if (!content) {
+                liveCaptionText.textContent = 'Waiting for customer transcript...';
+                liveCaptionText.className = 'live-caption-text empty';
+                liveCaptionMeta.textContent = '';
+                return;
+            }
+
+            // Update live caption text
+            liveCaptionText.textContent = content;
+            liveCaptionText.className = `live-caption-text ${isPartial ? 'partial' : ''}`;
+            
+            // Update meta information
+            const metaParts = [];
+            if (timestamp) {
+                metaParts.push(formatTimestamp(timestamp));
+            }
+            if (isPartial) {
+                metaParts.push('Updating...');
+            }
+            liveCaptionMeta.textContent = metaParts.join(' • ');
+        }
+
+        function addTranscriptEntry(data) {
+            // Remove empty state if it exists
+            const emptyState = transcriptContainer.querySelector('.empty-state');
+            if (emptyState) {
+                emptyState.remove();
+            }
+
+            const segments = extractSegments(data);
+            
+            for (const segment of segments) {
+                const utterance = segment.Utterance || segment.Transcript;
+                if (!utterance) continue;
+
+                const participantRole = utterance.ParticipantRole || utterance.ParticipantId || 'UNKNOWN';
+                const isCustomer = participantRole === 'CUSTOMER';
+                const transcriptId = utterance.TranscriptId || utterance.Id;
+                const isPartial = !!segment.Utterance; // Utterance = partial, Transcript = final
+                
+                // Update Live Caption for customer transcripts
+                if (isCustomer) {
+                    // If partial, update live caption in real-time
+                    if (isPartial) {
+                        updateLiveCaption(utterance, true);
+                        currentCustomerTranscript = { utterance, isPartial: true };
+                    } else {
+                        // Final transcript - update live caption
+                        updateLiveCaption(utterance, false);
+                        currentCustomerTranscript = { utterance, isPartial: false };
+                    }
+                }
+                
+                // If this is a partial transcript, update existing entry
+                if (isPartial && transcriptId) {
+                    const existingEntry = transcriptContainer.querySelector(`[data-transcript-id="${transcriptId}"]`);
+                    if (existingEntry) {
+                        // Update existing partial transcript
+                        const contentEl = existingEntry.querySelector('.transcript-content');
+                        if (contentEl) {
+                            contentEl.textContent = utterance.PartialContent || '';
+                        }
+                        // Also update live caption if this is a customer transcript
+                        if (isCustomer) {
+                            updateLiveCaption(utterance, true);
+                            currentCustomerTranscript = { utterance, isPartial: true };
+                        }
+                        continue;
+                    }
+                }
+                
+                // If this is a final transcript, remove any partial version
+                if (!isPartial && transcriptId) {
+                    const partialEntry = transcriptContainer.querySelector(`[data-transcript-id="${transcriptId}"].partial`);
+                    if (partialEntry) {
+                        partialEntry.remove();
+                    }
+                }
+
+                // Create new entry
+                const entry = createTranscriptEntry(segment, isPartial);
+                if (entry) {
+                    transcriptContainer.appendChild(entry);
+                    
+                    // Store partial transcript reference
+                    if (isPartial && transcriptId) {
+                        partialTranscripts.set(transcriptId, entry);
+                    } else if (!isPartial && transcriptId) {
+                        partialTranscripts.delete(transcriptId);
+                    }
+                }
+            }
+            
+            // Auto-scroll to bottom
+            transcriptContainer.scrollTop = transcriptContainer.scrollHeight;
+        }
+
+        function connect() {
+            if (eventSource) {
+                eventSource.close();
+            }
+
+            eventSource = new EventSource('/transcript-stream');
+            
+            eventSource.onopen = () => {
+                console.log('SSE connection opened');
+                updateStatus(true);
+            };
+
+            eventSource.onmessage = (event) => {
+                // Ignore keepalive messages (SSE keepalive messages start with ':')
+                if (!event.data || event.data.trim().startsWith(':')) {
+                    return;
+                }
+
+                // Strip "data: " prefix if present (SSE format)
+                let jsonString = event.data.trim();
+                if (jsonString.startsWith('data: ')) {
+                    jsonString = jsonString.substring(6); // Remove "data: " prefix
+                }
+
+                try {
+                    const data = JSON.parse(jsonString);
+                    addTranscriptEntry(data);
+                } catch (error) {
+                    console.error('Error parsing message:', error);
+                    // Only show error for non-empty, non-keepalive messages
+                    if (jsonString && !jsonString.startsWith(':')) {
+                        const fallbackEntry = document.createElement('div');
+                        fallbackEntry.className = 'transcript-entry';
+                        fallbackEntry.innerHTML = `
+                            <div class="transcript-content" style="font-family: monospace; color: #ef4444;">
+                                Error parsing data: ${error.message}
+                            </div>
+                            <div class="transcript-meta">
+                                <span>Raw: ${jsonString.substring(0, 100)}...</span>
+                            </div>
+                        `;
+                        const emptyState = transcriptContainer.querySelector('.empty-state');
+                        if (emptyState) emptyState.remove();
+                        transcriptContainer.appendChild(fallbackEntry);
+                        transcriptContainer.scrollTop = transcriptContainer.scrollHeight;
+                    }
+                }
+            };
+
+            eventSource.onerror = (error) => {
+                console.error('SSE error:', error);
+                updateStatus(false);
+                
+                // Attempt to reconnect after 3 seconds
+                setTimeout(() => {
+                    if (eventSource && eventSource.readyState === EventSource.CLOSED) {
+                        console.log('Attempting to reconnect...');
+                        connect();
+                    }
+                }, 3000);
+            };
+        }
+
+        // Start connection
+        connect();
+
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', () => {
+            if (eventSource) {
+                eventSource.close();
+            }
+        });
+    </script>
+</body>
+</html>
