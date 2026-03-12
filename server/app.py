@@ -3,13 +3,11 @@ import logging
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict
-from fastapi import FastAPI, Request, HTTPException, WebSocket
+from fastapi import FastAPI, Request, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, FileResponse
-from fastapi.staticfiles import StaticFiles
 
 from server.sse_manager import SSEManager
-from server.ws_handler import handle_audio_stream
 
 
 # Channel to participant role mapping
@@ -144,12 +142,6 @@ async def health_check() -> Dict[str, Any]:
         "status": "healthy",
         "clients": sse_manager.get_client_count()
     }
-
-
-@app.websocket("/push-audio-stream")
-async def push_audio_stream(websocket: WebSocket):
-    """WebSocket endpoint for Lambda to push audio streams for real-time transcription."""
-    await handle_audio_stream(websocket, sse_manager)
 
 
 @app.post("/push-aws-transcribe")

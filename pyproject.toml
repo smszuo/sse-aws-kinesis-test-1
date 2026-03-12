@@ -8,5 +8,4 @@ dependencies = [
     "fastapi>=0.104.0",
     "uvicorn[standard]>=0.24.0",
     "sse-starlette>=1.6.5",
-    "azure-cognitiveservices-speech>=1.35.0"
 ]
