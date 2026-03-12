@@ -41,8 +41,8 @@ import boto3
 import logging
 import websocket   # pip install websocket-client
 
-from amazon_kinesis_video_consumer_library.kinesis_video_streams_parser import KvsConsumerLibrary
-from amazon_kinesis_video_consumer_library.kinesis_video_fragment_processor import KvsFragementProcessor
+from src.amazon_kinesis_video_consumer_library.kinesis_video_streams_parser import KvsConsumerLibrary
+from src.amazon_kinesis_video_consumer_library.kinesis_video_fragment_processor import KvsFragementProcessor
 
 # ---------------------------------------------------------------------------
 # Logging — stderr only

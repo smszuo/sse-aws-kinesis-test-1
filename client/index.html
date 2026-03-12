@@ -40,6 +40,39 @@
             font-weight: 600;
         }
 
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: #10b981;
+        }
+
+        .user-info .username {
+            font-weight: 600;
+        }
+
+        .logout-btn {
+            background: transparent;
+            border: 1px solid #666;
+            color: #ccc;
+            padding: 4px 10px;
+            font-size: 12px;
+            cursor: pointer;
+            border-radius: 3px;
+        }
+
+        .logout-btn:hover {
+            background: #444;
+            color: white;
+        }
+
         .status {
             display: flex;
             align-items: center;
@@ -56,6 +89,70 @@
 
         .status-indicator.disconnected {
             background: #ef4444;
+        }
+
+        /* Login Screen */
+        .login-container {
+            max-width: 400px;
+            margin: 100px auto;
+            background: white;
+            border: 1px solid #ddd;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .login-container h2 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .login-container p {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .login-form input {
+            padding: 12px 15px;
+            font-size: 16px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        .login-form input:focus {
+            outline: none;
+            border-color: #333;
+        }
+
+        .login-form button {
+            padding: 12px 15px;
+            font-size: 16px;
+            background: #333;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .login-form button:hover {
+            background: #444;
+        }
+
+        .login-form button:disabled {
+            background: #999;
+            cursor: not-allowed;
+        }
+
+        .login-error {
+            color: #ef4444;
+            font-size: 14px;
+            margin-top: 10px;
         }
 
         .transcript-container {
@@ -248,15 +345,38 @@
             display: flex;
             gap: 10px;
         }
+
+        .hidden {
+            display: none !important;
+        }
     </style>
 </head>
 <body>
-    <div class="container">
+    <!-- Login Screen -->
+    <div class="login-container" id="loginScreen">
+        <h2>Agent Login</h2>
+        <p>Enter your agent username to view transcripts</p>
+        <form class="login-form" id="loginForm">
+            <input type="text" id="usernameInput" placeholder="Agent Username" required autocomplete="off">
+            <button type="submit" id="loginBtn">Login</button>
+        </form>
+        <div class="login-error hidden" id="loginError"></div>
+    </div>
+
+    <!-- Main App (hidden until login) -->
+    <div class="container hidden" id="mainApp">
         <div class="header">
             <h1>Real-time Transcript</h1>
-            <div class="status">
-                <span class="status-indicator" id="statusIndicator"></span>
-                <span id="statusText">Connecting...</span>
+            <div class="header-right">
+                <div class="user-info">
+                    <span>Agent:</span>
+                    <span class="username" id="displayUsername"></span>
+                </div>
+                <button class="logout-btn" id="logoutBtn">Logout</button>
+                <div class="status">
+                    <span class="status-indicator" id="statusIndicator"></span>
+                    <span id="statusText">Connecting...</span>
+                </div>
             </div>
         </div>
         <div class="live-caption-section" id="liveCaptionSection">
@@ -275,6 +395,15 @@
     </div>
 
     <script>
+        // DOM Elements
+        const loginScreen = document.getElementById('loginScreen');
+        const mainApp = document.getElementById('mainApp');
+        const loginForm = document.getElementById('loginForm');
+        const usernameInput = document.getElementById('usernameInput');
+        const loginBtn = document.getElementById('loginBtn');
+        const loginError = document.getElementById('loginError');
+        const displayUsername = document.getElementById('displayUsername');
+        const logoutBtn = document.getElementById('logoutBtn');
         const transcriptContainer = document.getElementById('transcriptContainer');
         const statusIndicator = document.getElementById('statusIndicator');
         const statusText = document.getElementById('statusText');
@@ -282,9 +411,104 @@
         const liveCaptionMeta = document.getElementById('liveCaptionMeta');
         
         let eventSource = null;
-        const partialTranscripts = new Map(); // Track partial transcripts by ID
-        let currentCustomerTranscript = null; // Track current customer transcript for live caption
+        let currentAgentUsername = null;
+        const partialTranscripts = new Map();
+        let currentCustomerTranscript = null;
 
+        // Session Management
+        function getStoredUsername() {
+            return sessionStorage.getItem('agent_username');
+        }
+
+        function setStoredUsername(username) {
+            sessionStorage.setItem('agent_username', username);
+        }
+
+        function clearStoredUsername() {
+            sessionStorage.removeItem('agent_username');
+        }
+
+        // Login
+        async function login(username) {
+            loginBtn.disabled = true;
+            loginBtn.textContent = 'Logging in...';
+            loginError.classList.add('hidden');
+
+            try {
+                const response = await fetch(`/login?username=${encodeURIComponent(username)}`, {
+                    method: 'POST'
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || 'Login failed');
+                }
+
+                const data = await response.json();
+                currentAgentUsername = data.agent_username;
+                setStoredUsername(currentAgentUsername);
+                showMainApp();
+            } catch (error) {
+                loginError.textContent = error.message;
+                loginError.classList.remove('hidden');
+            } finally {
+                loginBtn.disabled = false;
+                loginBtn.textContent = 'Login';
+            }
+        }
+
+        function logout() {
+            if (eventSource) {
+                eventSource.close();
+                eventSource = null;
+            }
+            clearStoredUsername();
+            currentAgentUsername = null;
+            showLoginScreen();
+        }
+
+        function showLoginScreen() {
+            loginScreen.classList.remove('hidden');
+            mainApp.classList.add('hidden');
+            usernameInput.value = '';
+            loginError.classList.add('hidden');
+        }
+
+        function showMainApp() {
+            loginScreen.classList.add('hidden');
+            mainApp.classList.remove('hidden');
+            displayUsername.textContent = currentAgentUsername;
+            clearTranscripts();
+            connect();
+        }
+
+        function clearTranscripts() {
+            transcriptContainer.innerHTML = `
+                <div class="empty-state">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                    </svg>
+                    <p>Waiting for transcript data...</p>
+                </div>
+            `;
+            liveCaptionText.textContent = 'Waiting for customer transcript...';
+            liveCaptionText.className = 'live-caption-text empty';
+            liveCaptionMeta.textContent = '';
+            partialTranscripts.clear();
+        }
+
+        // Event Handlers
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = usernameInput.value.trim();
+            if (username) {
+                login(username);
+            }
+        });
+
+        logoutBtn.addEventListener('click', logout);
+
+        // Status & Connection
         function updateStatus(connected) {
             if (connected) {
                 statusIndicator.classList.remove('disconnected');
@@ -314,35 +538,12 @@
         }
 
         function extractSegments(data) {
-            // Handle different data formats
             let segments = [];
-            
-            // If data has Records (Kinesis format), extract from each record
-            if (data.Records && Array.isArray(data.Records)) {
-                for (const record of data.Records) {
-                    if (record.kinesis && record.kinesis.data) {
-                        try {
-                            // Decode base64
-                            const decoded = atob(record.kinesis.data);
-                            const parsed = JSON.parse(decoded);
-                            if (parsed.Segments && Array.isArray(parsed.Segments)) {
-                                segments.push(...parsed.Segments);
-                            }
-                        } catch (e) {
-                            console.error('Error decoding Kinesis record:', e);
-                        }
-                    }
-                }
-            }
-            // If data has Segments directly
-            else if (data.Segments && Array.isArray(data.Segments)) {
+            if (data.Segments && Array.isArray(data.Segments)) {
                 segments = data.Segments;
-            }
-            // If data is a single segment
-            else if (data.Utterance || data.Transcript) {
+            } else if (data.Utterance || data.Transcript) {
                 segments = [data];
             }
-            
             return segments;
         }
 
@@ -366,7 +567,6 @@
                 entry.dataset.transcriptId = transcriptId;
             }
 
-            // Header with participant badge
             const header = document.createElement('div');
             header.className = 'transcript-header';
             
@@ -376,13 +576,11 @@
             header.appendChild(badge);
             entry.appendChild(header);
 
-            // Content
             const contentEl = document.createElement('div');
             contentEl.className = 'transcript-content';
             contentEl.textContent = content;
             entry.appendChild(contentEl);
 
-            // Meta information
             const meta = document.createElement('div');
             meta.className = 'transcript-meta';
             
@@ -428,11 +626,9 @@
                 return;
             }
 
-            // Update live caption text
             liveCaptionText.textContent = content;
             liveCaptionText.className = `live-caption-text ${isPartial ? 'partial' : ''}`;
             
-            // Update meta information
             const metaParts = [];
             if (timestamp) {
                 metaParts.push(formatTimestamp(timestamp));
@@ -444,7 +640,6 @@
         }
 
         function addTranscriptEntry(data) {
-            // Remove empty state if it exists
             const emptyState = transcriptContainer.querySelector('.empty-state');
             if (emptyState) {
                 emptyState.remove();
@@ -459,31 +654,25 @@
                 const participantRole = utterance.ParticipantRole || utterance.ParticipantId || 'UNKNOWN';
                 const isCustomer = participantRole === 'CUSTOMER';
                 const transcriptId = utterance.TranscriptId || utterance.Id;
-                const isPartial = !!segment.Utterance; // Utterance = partial, Transcript = final
+                const isPartial = !!segment.Utterance;
                 
-                // Update Live Caption for customer transcripts
                 if (isCustomer) {
-                    // If partial, update live caption in real-time
                     if (isPartial) {
                         updateLiveCaption(utterance, true);
                         currentCustomerTranscript = { utterance, isPartial: true };
                     } else {
-                        // Final transcript - update live caption
                         updateLiveCaption(utterance, false);
                         currentCustomerTranscript = { utterance, isPartial: false };
                     }
                 }
                 
-                // If this is a partial transcript, update existing entry
                 if (isPartial && transcriptId) {
                     const existingEntry = transcriptContainer.querySelector(`[data-transcript-id="${transcriptId}"]`);
                     if (existingEntry) {
-                        // Update existing partial transcript
                         const contentEl = existingEntry.querySelector('.transcript-content');
                         if (contentEl) {
                             contentEl.textContent = utterance.PartialContent || '';
                         }
-                        // Also update live caption if this is a customer transcript
                         if (isCustomer) {
                             updateLiveCaption(utterance, true);
                             currentCustomerTranscript = { utterance, isPartial: true };
@@ -492,7 +681,6 @@
                     }
                 }
                 
-                // If this is a final transcript, remove any partial version
                 if (!isPartial && transcriptId) {
                     const partialEntry = transcriptContainer.querySelector(`[data-transcript-id="${transcriptId}"].partial`);
                     if (partialEntry) {
@@ -500,12 +688,10 @@
                     }
                 }
 
-                // Create new entry
                 const entry = createTranscriptEntry(segment, isPartial);
                 if (entry) {
                     transcriptContainer.appendChild(entry);
                     
-                    // Store partial transcript reference
                     if (isPartial && transcriptId) {
                         partialTranscripts.set(transcriptId, entry);
                     } else if (!isPartial && transcriptId) {
@@ -514,7 +700,6 @@
                 }
             }
             
-            // Auto-scroll to bottom
             transcriptContainer.scrollTop = transcriptContainer.scrollHeight;
         }
 
@@ -523,7 +708,13 @@
                 eventSource.close();
             }
 
-            eventSource = new EventSource('/transcript-stream');
+            if (!currentAgentUsername) {
+                console.error('No agent username set');
+                return;
+            }
+
+            const url = `/transcript-stream?agent_username=${encodeURIComponent(currentAgentUsername)}`;
+            eventSource = new EventSource(url);
             
             eventSource.onopen = () => {
                 console.log('SSE connection opened');
@@ -531,15 +722,13 @@
             };
 
             eventSource.onmessage = (event) => {
-                // Ignore keepalive messages (SSE keepalive messages start with ':')
                 if (!event.data || event.data.trim().startsWith(':')) {
                     return;
                 }
 
-                // Strip "data: " prefix if present (SSE format)
                 let jsonString = event.data.trim();
                 if (jsonString.startsWith('data: ')) {
-                    jsonString = jsonString.substring(6); // Remove "data: " prefix
+                    jsonString = jsonString.substring(6);
                 }
 
                 try {
@@ -547,7 +736,6 @@
                     addTranscriptEntry(data);
                 } catch (error) {
                     console.error('Error parsing message:', error);
-                    // Only show error for non-empty, non-keepalive messages
                     if (jsonString && !jsonString.startsWith(':')) {
                         const fallbackEntry = document.createElement('div');
                         fallbackEntry.className = 'transcript-entry';
@@ -571,9 +759,8 @@
                 console.error('SSE error:', error);
                 updateStatus(false);
                 
-                // Attempt to reconnect after 3 seconds
                 setTimeout(() => {
-                    if (eventSource && eventSource.readyState === EventSource.CLOSED) {
+                    if (eventSource && eventSource.readyState === EventSource.CLOSED && currentAgentUsername) {
                         console.log('Attempting to reconnect...');
                         connect();
                     }
@@ -581,8 +768,16 @@
             };
         }
 
-        // Start connection
-        connect();
+        // Initialize
+        function init() {
+            const storedUsername = getStoredUsername();
+            if (storedUsername) {
+                currentAgentUsername = storedUsername;
+                showMainApp();
+            } else {
+                showLoginScreen();
+            }
+        }
 
         // Cleanup on page unload
         window.addEventListener('beforeunload', () => {
@@ -590,6 +785,9 @@
                 eventSource.close();
             }
         });
+
+        // Start
+        init();
     </script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 """Entry point for SSE transcript streaming server."""
 import uvicorn
-from server.app import app
+from src.server.app import app
 
 
 def main():
@@ -8,7 +8,7 @@ def main():
     uvicorn.run(
         app,
         host="0.0.0.0",
-        port=8091,
+        port=8999,
         log_level="info"
     )
 
