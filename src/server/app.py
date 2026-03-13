@@ -8,7 +8,7 @@ from fastapi import FastAPI, HTTPException, BackgroundTasks
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from src.server.core import SSEManager, transform_aws_transcribe, CHANNEL_TO_ROLE
+from src.server.core import sse_manager, transform_aws_transcribe, CHANNEL_TO_ROLE
 from src.server.routes import web_router, ai_router, lambda_router
 from src.kvs_consumer.job_manager import job_manager
 from src.transcript_storage import get_storage
@@ -47,7 +47,6 @@ app.include_router(web_router)
 app.include_router(ai_router)
 app.include_router(lambda_router)
 
-sse_manager = SSEManager()
 transcript_storage = get_storage()
 
 

@@ -36,6 +36,33 @@ Here is a demo `tests/kvs_consumer_library_example3.py`
 When the API accept this stop signal, job task will be stop.
 NOTE: job task should be have a timeout that will automatic stop.
 
+## Web Page Notification
+
+When stream status changes, notify the web page via SSE:
+
+### SSE Event Format
+```json
+{
+  "type": "stream_status",
+  "ContactId": "1234456",
+  "AgentUsername": "alice",
+  "StreamStatus": "Started"
+}
+```
+
+### UI Display
+- **Started**: Show green banner "🎙️ Call started - Live transcription active"
+- **Stopped**: Show gray banner "📞 Call ended"
+- Banner auto-hides after 5 seconds for "Stopped" status
+
+### New Contact Session
+When a new contact starts (StreamStatus = "Started"):
+- Clear all previous transcript entries
+- Reset live caption to initial state
+- Clear AI chat history
+- Reset current contact ID to the new one
+- This ensures each call has a fresh session
+
 # Notice
   - Use isolation folder to implementment code.
   - Add .env and env.example to support AWS credential

@@ -1,6 +1,17 @@
 #!/bin/bash
 # Push transcript segments with 3 second delays to simulate real-time conversation
 
+# Start a stream
+curl -X POST http://localhost:8999/contacts/streams/status \
+  -H "Content-Type: application/json" \
+  -d '{
+    "ContactId": "test-123",
+    "AgentUsername": "awsconnecttest2",
+    "StreamArn": "arn:aws:kinesisvideo:us-east-1:123:stream/test",
+    "StreamStatus": "Started"
+  }'
+sleep 3
+
 # Customer: Initial complaint
 curl -X POST http://localhost:8999/push \
   -H "Content-Type: application/json" \
@@ -128,5 +139,17 @@ curl -X POST http://localhost:8999/push \
     "timestamp_ms": 1710320058000
   }'
 
+sleep 3
+
+# Stop a stream (banner auto-hides after 5 seconds)
+curl -X POST http://localhost:8999/contacts/streams/status \
+  -H "Content-Type: application/json" \
+  -d '{
+    "ContactId": "test-123",
+    "AgentUsername": "awsconnecttest2",
+    "StreamArn": "arn:aws:kinesisvideo:us-east-1:123:stream/test",
+    "StreamStatus": "Stopped"
+  }'
+  
 echo ""
 echo "Done! All transcript segments pushed."

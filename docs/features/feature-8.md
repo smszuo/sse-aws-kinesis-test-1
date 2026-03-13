@@ -56,8 +56,6 @@ A permanently visible side panel for interactive Q&A about the transcript.
 ```
 ┌─────────────────────────────────────────────────────────────────┐
 │ Real-time Transcript                              [Logout]      │
-├─────────────────────────────────────────────────────────────────┤
-│ Live Caption                                                    │
 ├───────────────────────────────────────┬─────────────────────────┤
 │                                       │ 🤖 AI Assistant [Analyze]│
 │ Transcript entries...                 │ ───────────────────────│
@@ -103,7 +101,7 @@ async function analyzeTranscript() {
         headers: { 'Content-Type': 'application/json' }
     });
     const analysis = await response.json();
-    showAnalysisModal(analysis);
+    appendAnalysisCard(analysis);
 }
 ```
 
@@ -153,13 +151,6 @@ async function sendChatMessage(message) {
     border-left: 3px solid #10b981;
 }
 
-/* Analysis modal */
-.analysis-modal {
-    background: white;
-    border: 1px solid #ddd;
-    max-width: 500px;
-}
-
 .sentiment-badge.positive { background: #e8f5e9; color: #2e7d32; }
 .sentiment-badge.neutral { background: #f5f5f5; color: #616161; }
 .sentiment-badge.negative { background: #ffebee; color: #c62828; }
@@ -193,7 +184,6 @@ function clearChatHistory() {
 
 ### Responsive Design
 - Chat panel stacks below transcript on screens < 768px
-- Analysis modal is full-screen on mobile
 - Touch-friendly button sizes (min 44px)
 
 ## File Changes

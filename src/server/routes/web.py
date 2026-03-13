@@ -4,12 +4,10 @@ from pathlib import Path
 from fastapi import APIRouter, Request, HTTPException
 from fastapi.responses import FileResponse
 
-from src.server.core.sse_manager import SSEManager
-from src.server.core.agent_store import agent_exists
+from src.server.core import sse_manager, agent_exists
 
 router = APIRouter(tags=["Web"])
 
-sse_manager = SSEManager()
 CLIENT_DIR = Path(__file__).parent.parent.parent.parent / "client"
 
 
@@ -23,7 +21,7 @@ async def root():
 async def login(username: str):
     """Validate agent username and return session info."""
     if not agent_exists(username):
-        raise HTTPException(status_code=404, detail="Invalid agent username")
+        raise HTTPException(status_code=404, detail="Invalid username")
     return {"agent_username": username}
 
 
