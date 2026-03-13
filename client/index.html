@@ -210,6 +210,13 @@
             border-color: #388e3c;
         }
 
+        /* "You" badge for agent's own messages */
+        .participant-badge.you {
+            background: #fef3c7;
+            color: #92400e;
+            border-color: #d97706;
+        }
+
         .transcript-content {
             font-size: 15px;
             line-height: 1.6;
@@ -349,6 +356,406 @@
         .hidden {
             display: none !important;
         }
+
+        /* ============================================
+           AI Features: Analyze Button & Chat Panel
+           ============================================ */
+        
+        /* Analyze Button (in chat header) */
+        .analyze-btn {
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 500;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+            background: #10b981;
+            color: white;
+        }
+
+        .analyze-btn:hover:not(:disabled) {
+            background: #059669;
+        }
+
+        .analyze-btn:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        /* Main content wrapper for chat panel layout */
+        .main-content-wrapper {
+            display: flex;
+            position: relative;
+        }
+
+        .transcript-area {
+            flex: 1;
+            min-width: 0;
+        }
+
+        /* Chat Panel */
+        .chat-panel {
+            width: 380px;
+            background: #fafafa;
+            border-left: 1px solid #e0e0e0;
+            display: flex;
+            flex-direction: column;
+            height: 720px; /* Match transcript container height */
+            transition: width 0.3s ease;
+        }
+
+        .chat-header {
+            padding: 12px 16px;
+            background: #fff;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-header h3 {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .chat-message {
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            line-height: 1.5;
+            max-width: 90%;
+        }
+
+        .chat-message.assistant {
+            background: #f0fdf4;
+            border-left: 3px solid #10b981;
+            align-self: flex-start;
+        }
+
+        .chat-message.user {
+            background: #eff6ff;
+            border-left: 3px solid #3b82f6;
+            align-self: flex-end;
+        }
+
+        .chat-message.system {
+            background: #f5f5f5;
+            color: #666;
+            font-style: italic;
+            text-align: center;
+            align-self: center;
+            border: none;
+        }
+
+        .chat-message.error {
+            background: #fef2f2;
+            border-left: 3px solid #ef4444;
+            color: #991b1b;
+        }
+
+        .chat-typing {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 10px 14px;
+            color: #666;
+            font-size: 13px;
+        }
+
+        .chat-typing .dot {
+            width: 6px;
+            height: 6px;
+            background: #10b981;
+            border-radius: 50%;
+            animation: typing-bounce 1.4s infinite ease-in-out;
+        }
+
+        .chat-typing .dot:nth-child(2) { animation-delay: 0.2s; }
+        .chat-typing .dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing-bounce {
+            0%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-6px); }
+        }
+
+        .chat-input-area {
+            padding: 12px 16px;
+            background: #fff;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            gap: 8px;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 10px 14px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            font-size: 13px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .chat-input:focus {
+            border-color: #3b82f6;
+        }
+
+        .chat-input:disabled {
+            background: #f5f5f5;
+        }
+
+        .chat-send-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #3b82f6;
+            color: white;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .chat-send-btn:hover:not(:disabled) {
+            background: #2563eb;
+        }
+
+        .chat-send-btn:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+
+        /* Analysis Card (in chat) */
+        .chat-message.analysis-card {
+            background: #fff;
+            border: 1px solid #e0e0e0;
+            border-left: 3px solid #10b981;
+            border-radius: 8px;
+            padding: 0;
+            max-width: 100%;
+            width: 100%;
+        }
+
+        .analysis-card-header {
+            background: #10b981;
+            color: white;
+            padding: 10px 14px;
+            font-weight: 600;
+            font-size: 13px;
+            border-radius: 5px 5px 0 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .analysis-card-body {
+            padding: 12px 14px;
+        }
+
+        .analysis-section {
+            margin-bottom: 14px;
+        }
+
+        .analysis-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .analysis-section h4 {
+            font-size: 11px;
+            font-weight: 600;
+            color: #666;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+            letter-spacing: 0.5px;
+        }
+
+        .analysis-summary {
+            font-size: 13px;
+            line-height: 1.5;
+            color: #333;
+        }
+
+        .analysis-sentiment {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .analysis-sentiment.positive {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .analysis-sentiment.neutral {
+            background: #f5f5f5;
+            color: #616161;
+        }
+
+        .analysis-sentiment.negative {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .analysis-topics {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .topic-tag {
+            background: #e3f2fd;
+            color: #1565c0;
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .analysis-actions {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .analysis-actions li {
+            padding: 6px 0;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 12px;
+            display: flex;
+            align-items: flex-start;
+            gap: 6px;
+        }
+
+        .analysis-actions li:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .analysis-actions li::before {
+            content: "☐";
+            color: #10b981;
+        }
+
+        .satisfaction-score {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .score-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .score-bar {
+            flex: 1;
+            height: 6px;
+            background: #e0e0e0;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .score-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ef4444 0%, #f59e0b 50%, #10b981 100%);
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+
+        /* Loading spinner */
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid transparent;
+            border-top-color: currentColor;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Toast notifications */
+        .toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1001;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .toast {
+            background: #333;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 6px;
+            font-size: 13px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            animation: toast-in 0.3s ease;
+        }
+
+        .toast.error {
+            background: #ef4444;
+        }
+
+        .toast.success {
+            background: #10b981;
+        }
+
+        @keyframes toast-in {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .main-content-wrapper {
+                flex-direction: column;
+            }
+
+            .chat-panel {
+                width: 100%;
+                height: 400px;
+                border-left: none;
+                border-top: 1px solid #e0e0e0;
+            }
+
+            .analyze-btn span.btn-text {
+                display: none;
+            }
+        }
     </style>
 </head>
 <body>
@@ -384,15 +791,48 @@
             <div class="live-caption-text empty" id="liveCaptionText">Waiting for customer transcript...</div>
             <div class="live-caption-meta" id="liveCaptionMeta"></div>
         </div>
-        <div class="transcript-container" id="transcriptContainer">
-            <div class="empty-state">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
-                </svg>
-                <p>Waiting for transcript data...</p>
+        <div class="main-content-wrapper">
+            <div class="transcript-area">
+                <div class="transcript-container" id="transcriptContainer">
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                        </svg>
+                        <p>Waiting for transcript data...</p>
+                    </div>
+                </div>
+            </div>
+            <!-- AI Chat Panel (shown by default) -->
+            <div class="chat-panel" id="chatPanel" role="complementary" aria-label="AI Chat">
+                <div class="chat-header">
+                    <h3>🤖 AI Assistant</h3>
+                    <button class="analyze-btn" id="analyzeBtn" disabled aria-label="Analyze transcript">
+                        <span>📊</span>
+                        <span class="btn-text">Analyze</span>
+                    </button>
+                </div>
+                <div class="chat-messages" id="chatMessages">
+                    <div class="chat-message system">
+                        Ask questions about the current transcript
+                    </div>
+                </div>
+                <div class="chat-input-area">
+                    <input type="text" class="chat-input" id="chatInput" 
+                           placeholder="Type a message..." 
+                           aria-label="Type a message to AI"
+                           disabled>
+                    <button class="chat-send-btn" id="chatSendBtn" disabled aria-label="Send message">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
+                        </svg>
+                    </button>
+                </div>
             </div>
         </div>
     </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
 
     <script>
         // DOM Elements
@@ -414,6 +854,12 @@
         let currentAgentUsername = null;
         const partialTranscripts = new Map();
         let currentCustomerTranscript = null;
+        
+        // AI Features state
+        let currentContactId = null;
+        let currentConversationId = null;
+        let isAnalyzing = false;
+        let isChatLoading = false;
 
         // Session Management
         function getStoredUsername() {
@@ -571,8 +1017,9 @@
             header.className = 'transcript-header';
             
             const badge = document.createElement('span');
-            badge.className = `participant-badge ${isAgent ? 'agent' : 'customer'}`;
-            badge.textContent = participantRole;
+            // Show "YOU" instead of "AGENT" since this page is viewed by the agent
+            badge.className = `participant-badge ${isAgent ? 'you' : 'customer'}`;
+            badge.textContent = isAgent ? 'YOU' : 'CUSTOMER';
             header.appendChild(badge);
             entry.appendChild(header);
 
@@ -640,6 +1087,9 @@
         }
 
         function addTranscriptEntry(data) {
+            // Track contact ID for AI features
+            trackContactId(data);
+            
             const emptyState = transcriptContainer.querySelector('.empty-state');
             if (emptyState) {
                 emptyState.remove();
@@ -785,6 +1235,290 @@
                 eventSource.close();
             }
         });
+
+        // ============================================
+        // AI Features: Analyze & Chat
+        // ============================================
+        
+        // AI DOM Elements
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const chatPanel = document.getElementById('chatPanel');
+        const chatMessages = document.getElementById('chatMessages');
+        const chatInput = document.getElementById('chatInput');
+        const chatSendBtn = document.getElementById('chatSendBtn');
+        const toastContainer = document.getElementById('toastContainer');
+
+        // Toast notifications
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            toastContainer.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Update AI buttons state based on contact availability
+        function updateAIButtonsState() {
+            const hasContact = !!currentContactId;
+            analyzeBtn.disabled = !hasContact || isAnalyzing;
+            chatInput.disabled = !hasContact || isChatLoading;
+            chatSendBtn.disabled = !hasContact || isChatLoading || !chatInput.value.trim();
+            
+            if (!hasContact) {
+                analyzeBtn.title = 'No transcript data available';
+            } else {
+                analyzeBtn.title = '';
+            }
+        }
+
+        // Track contact ID from incoming transcript data
+        function trackContactId(data) {
+            // Try to extract contact_id from various possible locations
+            const contactId = data.ContactId || 
+                              data.contact_id || 
+                              data.Utterance?.ContactId ||
+                              data.Transcript?.ContactId;
+            
+            if (contactId && contactId !== currentContactId) {
+                currentContactId = contactId;
+                // Reset conversation when contact changes
+                currentConversationId = null;
+                clearChatHistory();
+                updateAIButtonsState();
+                console.log('Contact ID tracked:', currentContactId);
+            }
+        }
+
+        // ============================================
+        // Chat Panel Functions
+        // ============================================
+        
+        function clearChatHistory() {
+            chatMessages.innerHTML = `
+                <div class="chat-message system">
+                    Ask questions about the current transcript
+                </div>
+            `;
+        }
+
+        function appendChatMessage(role, content) {
+            // Remove typing indicator if present
+            const typingIndicator = chatMessages.querySelector('.chat-typing');
+            if (typingIndicator) {
+                typingIndicator.remove();
+            }
+
+            const messageEl = document.createElement('div');
+            messageEl.className = `chat-message ${role}`;
+            messageEl.textContent = content;
+            chatMessages.appendChild(messageEl);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            const typingEl = document.createElement('div');
+            typingEl.className = 'chat-typing';
+            typingEl.innerHTML = `
+                <span class="dot"></span>
+                <span class="dot"></span>
+                <span class="dot"></span>
+                <span>AI is thinking...</span>
+            `;
+            chatMessages.appendChild(typingEl);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function removeTypingIndicator() {
+            const typingIndicator = chatMessages.querySelector('.chat-typing');
+            if (typingIndicator) {
+                typingIndicator.remove();
+            }
+        }
+
+        async function sendChatMessage() {
+            const message = chatInput.value.trim();
+            if (!message || !currentContactId || isChatLoading) return;
+
+            // Add user message to chat
+            appendChatMessage('user', message);
+            chatInput.value = '';
+            
+            // Show loading state
+            isChatLoading = true;
+            updateAIButtonsState();
+            showTypingIndicator();
+
+            try {
+                const response = await fetch(`/transcripts/${encodeURIComponent(currentContactId)}/chat`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        message: message,
+                        conversation_id: currentConversationId
+                    })
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || 'Chat request failed');
+                }
+
+                const result = await response.json();
+                currentConversationId = result.conversation_id;
+                appendChatMessage('assistant', result.response);
+                
+            } catch (error) {
+                console.error('Chat error:', error);
+                removeTypingIndicator();
+                appendChatMessage('error', `Error: ${error.message}`);
+                showToast(error.message, 'error');
+            } finally {
+                isChatLoading = false;
+                updateAIButtonsState();
+            }
+        }
+
+        // ============================================
+        // Analysis Functions (shows in chat)
+        // ============================================
+        
+        function appendAnalysisCard(analysis) {
+            // Remove typing indicator if present
+            const typingIndicator = chatMessages.querySelector('.chat-typing');
+            if (typingIndicator) {
+                typingIndicator.remove();
+            }
+
+            const sentimentClass = analysis.sentiment?.toLowerCase() || 'neutral';
+            const scorePercent = ((analysis.satisfaction_score || 5) / 10) * 100;
+            
+            const cardEl = document.createElement('div');
+            cardEl.className = 'chat-message analysis-card';
+            cardEl.innerHTML = `
+                <div class="analysis-card-header">
+                    📊 Transcript Analysis
+                </div>
+                <div class="analysis-card-body">
+                    <div class="analysis-section">
+                        <h4>Summary</h4>
+                        <p class="analysis-summary">${escapeHtml(analysis.summary || 'No summary available')}</p>
+                    </div>
+                    
+                    <div class="analysis-section">
+                        <h4>Sentiment</h4>
+                        <span class="analysis-sentiment ${sentimentClass}">
+                            ${capitalizeFirst(analysis.sentiment || 'Unknown')}
+                        </span>
+                    </div>
+                    
+                    <div class="analysis-section">
+                        <h4>Key Topics</h4>
+                        <div class="analysis-topics">
+                            ${(analysis.key_topics || []).map(topic => 
+                                `<span class="topic-tag">${escapeHtml(topic)}</span>`
+                            ).join('')}
+                        </div>
+                    </div>
+                    
+                    <div class="analysis-section">
+                        <h4>Action Items</h4>
+                        ${(analysis.action_items || []).length > 0 ? `
+                            <ul class="analysis-actions">
+                                ${analysis.action_items.map(item => 
+                                    `<li>${escapeHtml(item)}</li>`
+                                ).join('')}
+                            </ul>
+                        ` : '<p style="color: #666; font-size: 12px;">No action items identified</p>'}
+                    </div>
+                    
+                    <div class="analysis-section">
+                        <h4>Satisfaction Score</h4>
+                        <div class="satisfaction-score">
+                            <span class="score-value">${(analysis.satisfaction_score || 0).toFixed(1)}/10</span>
+                            <div class="score-bar">
+                                <div class="score-fill" style="width: ${scorePercent}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            chatMessages.appendChild(cardEl);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        async function analyzeTranscript() {
+            if (!currentContactId || isAnalyzing) return;
+
+            // Update button state
+            isAnalyzing = true;
+            const originalContent = analyzeBtn.innerHTML;
+            analyzeBtn.innerHTML = '<span class="spinner"></span><span class="btn-text">Analyzing...</span>';
+            updateAIButtonsState();
+            
+            // Show typing indicator in chat
+            showTypingIndicator();
+
+            try {
+                const response = await fetch(`/transcripts/${encodeURIComponent(currentContactId)}/analyze`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || 'Analysis failed');
+                }
+
+                const analysis = await response.json();
+                appendAnalysisCard(analysis);
+                
+            } catch (error) {
+                console.error('Analysis error:', error);
+                removeTypingIndicator();
+                appendChatMessage('error', `Analysis failed: ${error.message}`);
+                showToast(error.message, 'error');
+            } finally {
+                isAnalyzing = false;
+                analyzeBtn.innerHTML = originalContent;
+                updateAIButtonsState();
+            }
+        }
+
+        // Utility functions
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function capitalizeFirst(str) {
+            return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
+        }
+
+        // ============================================
+        // AI Event Listeners
+        // ============================================
+        
+        analyzeBtn.addEventListener('click', analyzeTranscript);
+
+        // Chat input handling
+        chatInput.addEventListener('input', () => {
+            chatSendBtn.disabled = !chatInput.value.trim() || !currentContactId || isChatLoading;
+        });
+
+        chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendChatMessage();
+            }
+        });
+
+        chatSendBtn.addEventListener('click', sendChatMessage);
 
         // Start
         init();

@@ -1,12 +1,12 @@
 # AI Transcript UI Components
 
 ## Status
-Pending
+Completed
 
 ## Description
 Add UI components to the web interface for AI-powered transcript analysis and chat:
 1. **Analyze Button** - One-click analysis of the current transcript
-2. **Chat Panel** - Interactive side panel for chatting with AI about the transcript
+2. **Chat Panel** - Always-visible side panel for chatting with AI about the transcript
 
 ## Dependencies
 - Feature 6: Transcript Storage (stores segments for retrieval)
@@ -15,58 +15,56 @@ Add UI components to the web interface for AI-powered transcript analysis and ch
 ## UI Components
 
 ### 1. Analyze Button
-A button in the header that triggers transcript analysis.
+A button in the AI Chat panel header that triggers transcript analysis.
 
-**Location**: Header, next to logout button
+**Location**: AI Chat panel header (right side)
 
 **Behavior**:
 - Click → Call `POST /transcripts/{contact_id}/analyze`
-- Show loading spinner while processing
-- Display results in a modal/popup
+- Show typing indicator while processing
+- Display results as a card in the chat panel
 
-**Analysis Result Modal**:
+**Analysis Result Card (in chat)**:
 ```
 ┌─────────────────────────────────────────────┐
-│ Transcript Analysis              [×]        │
+│ 📊 Transcript Analysis                      │
 ├─────────────────────────────────────────────┤
-│ Summary                                     │
-│ ─────────                                   │
+│ SUMMARY                                     │
 │ Customer called about a billing issue...   │
 │                                             │
-│ Sentiment: [Neutral]                        │
+│ SENTIMENT                                   │
+│ [Neutral]                                   │
 │                                             │
-│ Key Topics                                  │
-│ ─────────                                   │
-│ • Billing  • Refund  • Account             │
+│ KEY TOPICS                                  │
+│ [Billing] [Refund] [Account]               │
 │                                             │
-│ Action Items                                │
-│ ─────────                                   │
+│ ACTION ITEMS                                │
 │ ☐ Process refund within 3-5 days           │
 │ ☐ Send confirmation email                  │
 │                                             │
-│ Satisfaction Score: 7.5/10                 │
-│ ████████░░                                  │
+│ SATISFACTION SCORE                          │
+│ 7.5/10 ████████░░                          │
 └─────────────────────────────────────────────┘
 ```
 
 ### 2. Chat Panel
-A collapsible side panel for interactive Q&A about the transcript.
+A permanently visible side panel for interactive Q&A about the transcript.
 
-**Location**: Right side of transcript container (collapsible)
+**Location**: Right side of transcript container (always visible)
 
 **Layout**:
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│ Real-time Transcript                    [Analyze] [💬 Chat]    │
+│ Real-time Transcript                              [Logout]      │
 ├─────────────────────────────────────────────────────────────────┤
 │ Live Caption                                                    │
 ├───────────────────────────────────────┬─────────────────────────┤
-│                                       │ AI Chat           [×]   │
+│                                       │ 🤖 AI Assistant [Analyze]│
 │ Transcript entries...                 │ ───────────────────────│
-│                                       │ 🤖 How can I help you  │
-│ CUSTOMER: Hello, I need help...       │    with this call?     │
+│                                       │ Ask questions about    │
+│ CUSTOMER: Hello, I need help...       │ the current transcript │
 │                                       │                         │
-│ AGENT: Hi there, let me help...       │ 👤 What was the        │
+│ YOU: Hi there, let me help...         │ 👤 What was the        │
 │                                       │    customer's issue?   │
 │ CUSTOMER: I have a billing...         │                         │
 │                                       │ 🤖 The customer called │
@@ -91,10 +89,9 @@ A collapsible side panel for interactive Q&A about the transcript.
 ### Chat Panel States
 | State | Appearance |
 |-------|------------|
-| Collapsed | Only toggle button visible `[💬]` |
-| Expanded | Full panel with chat history |
+| Default | Full panel always visible |
 | Loading | Typing indicator `🤖 ...` |
-| Error | Error message with retry option |
+| Error | Error message in chat |
 
 ## API Integration
 
@@ -141,7 +138,7 @@ async function sendChatMessage(message) {
 .chat-panel {
     background: #fafafa;
     border-left: 1px solid #e0e0e0;
-    width: 350px;
+    width: 380px;
 }
 
 /* User message */
@@ -171,53 +168,45 @@ async function sendChatMessage(message) {
 ## Implementation Notes
 
 ### Contact ID Tracking
-The UI needs to track the current `contact_id` from incoming transcript data:
+The UI tracks the current `contact_id` from incoming transcript data:
 ```javascript
 let currentContactId = null;
 
 function addTranscriptEntry(data) {
     // Extract contact_id from incoming data
-    if (data.ContactId) {
-        currentContactId = data.ContactId;
-    }
+    trackContactId(data);
     // ... existing logic
 }
 ```
 
 ### Chat History Management
 ```javascript
-const chatHistory = [];  // Store for multi-turn conversation
-
 function appendChatMessage(role, content) {
-    chatHistory.push({ role, content });
-    // Render to UI
+    // Add message to chat UI
 }
 
 function clearChatHistory() {
-    chatHistory.length = 0;
+    // Reset when contact changes
     currentConversationId = null;
 }
 ```
 
 ### Responsive Design
-- Chat panel collapses to icon on screens < 768px
+- Chat panel stacks below transcript on screens < 768px
 - Analysis modal is full-screen on mobile
 - Touch-friendly button sizes (min 44px)
 
 ## File Changes
 
 ### `client/index.html`
-1. Add Analyze button to header
-2. Add Chat toggle button to header
-3. Add Analysis modal HTML
-4. Add Chat panel HTML
-5. Add CSS for new components
-6. Add JavaScript for API calls and UI interactions
+1. Add Analyze button to AI Chat panel header
+2. Chat panel always visible (no toggle)
+3. Analysis results displayed as card in chat (no modal)
+4. Add CSS for new components
+5. Add JavaScript for API calls and UI interactions
 
 ## Accessibility
 
 - Analyze button: `aria-label="Analyze transcript"`
 - Chat panel: `aria-label="AI Chat"`, `role="complementary"`
-- Modal: `role="dialog"`, `aria-modal="true"`
 - Chat input: `aria-label="Type a message to AI"`
-- Keyboard navigation: Escape to close modal/panel

@@ -7,6 +7,7 @@ from typing import Any
 CHANNEL_TO_ROLE = {
     "from_customer": "CUSTOMER",
     "to_customer": "AGENT",
+    "from_agent": "AGENT",
 }
 
 
@@ -45,7 +46,7 @@ def transform_aws_transcribe(data: dict[str, Any]) -> dict[str, Any]:
         transcript_text = data.get("transcript", "")
     else:
         # Unknown event type, try to extract what we can
-        is_partial = data.get("is_partial", True)
+        is_partial = data.get("is_partial", False)
         result_id = data.get("result_id", "")
         transcript_text = data.get("transcript", "")
     
