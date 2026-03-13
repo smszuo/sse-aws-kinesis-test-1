@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, Request, HTTPException
+from fastapi import FastAPI, Request, HTTPException, BackgroundTasks
 
 # Detect if running in local/development environment
 IS_LOCAL = os.getenv("ENVIRONMENT", "local").lower() in ("local", "development", "dev")
@@ -17,6 +17,7 @@ from src.server.transformer import transform_aws_transcribe
 from src.server.agent_store import agent_exists, get_agent_status
 from src.kvs_consumer.models import StreamStatusRequest
 from src.kvs_consumer.job_manager import job_manager
+from src.transcript_storage import get_storage
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -47,6 +48,7 @@ app.add_middleware(
 )
 
 sse_manager = SSEManager()
+transcript_storage = get_storage()
 CLIENT_DIR = Path(__file__).parent.parent.parent / "client"
 
 
@@ -73,13 +75,32 @@ async def transcript_stream(request: Request, agent_username: str):
 
 
 @app.post("/push")
-async def push_data(data: dict[str, Any]) -> JSONResponse:
+async def push_data(data: dict[str, Any], background_tasks: BackgroundTasks) -> JSONResponse:
     """Endpoint for Lambda to push AWS Transcribe format transcript data."""
     try:
         segment_data = transform_aws_transcribe(data)
         # Extract agent_username for filtering (if present)
         agent_username = data.get("agent_username")
         client_count = await sse_manager.broadcast(segment_data, agent_username)
+        
+        # Store final segments (non-blocking background task)
+        if not data.get("is_partial", False):
+            contact_id = data.get("contact_id", "")
+            if contact_id:
+                segment = {
+                    "id": data.get("result_id", ""),
+                    "contact_id": contact_id,
+                    "agent_username": agent_username,
+                    "channel": data.get("channel", ""),
+                    "participant_role": "CUSTOMER" if data.get("channel") == "from_customer" else "AGENT",
+                    "content": data.get("transcript", ""),
+                    "start_ms": data.get("start_ms", 0),
+                    "end_ms": data.get("end_ms", 0),
+                    "is_partial": False,
+                    "timestamp": data.get("timestamp_ms", 0),
+                }
+                background_tasks.add_task(transcript_storage.append_segment, contact_id, segment)
+        
         return JSONResponse(
             status_code=200,
             content={"status": "success", "clients": client_count}
