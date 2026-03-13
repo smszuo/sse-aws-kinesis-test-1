@@ -1,7 +1,7 @@
 """File-based agent audio processing status store."""
 from pathlib import Path
 
-DATA_FILE = Path(__file__).parent.parent.parent / "data" / "agents.csv"
+DATA_FILE = Path(__file__).parent.parent.parent.parent / "data" / "agents.csv"
 
 
 def _get_agent_data(agent_username: str) -> tuple[str, str] | None:
