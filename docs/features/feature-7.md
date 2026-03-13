@@ -5,51 +5,81 @@ Completed
 
 ## Description
 Provide AI-powered features for call transcripts:
-1. **Analyze**: Automatically analyze a transcript to extract insights (summary, sentiment, topics, action items)
+1. **Analyze**: Detect scenarios from transcript and provide actionable recommendations with links
 2. **Chat**: Interactive chat with AI about the transcript content
 
-## Features
+## Scenarios
 
-### Feature 1: Transcript Analysis
-Generate structured insights from a call transcript:
-- **Summary**: Brief 2-3 sentence overview of the call
-- **Sentiment**: Overall tone (positive/neutral/negative)
-- **Key Topics**: Main subjects discussed (3-5 topics)
-- **Action Items**: Follow-up tasks identified
-- **Satisfaction Score**: Estimated customer satisfaction (1-10)
+AI analyzes the transcript to detect specific scenarios and provides appropriate actions.
 
-### Feature 2: Transcript Chat
-Interactive Q&A about the transcript:
-- Ask questions about what was discussed
-- Get clarifications on specific parts
-- Extract specific information (e.g., "What was the customer's issue?")
-- Context-aware responses based on the full transcript
+### Scenario 1: Work Order Request
+**Trigger**: Customer reports equipment/asset not working and needs repair service.
+
+**Detection Keywords**: 
+- "not working", "broken", "doesn't work", "stopped working"
+- "work order", "technician", "repair", "fix"
+- Asset types: "AC", "air conditioning", "heater", "HVAC", "appliance"
+
+**AI Response**:
+```json
+{
+  "scenario": "work_order_request",
+  "confidence": 0.95,
+  "summary": "Customer reports AC unit not cooling. Technician visit requested.",
+  "recommended_action": {
+    "type": "create_work_order",
+    "label": "Create Work Order",
+    "url": "https://your-crm.example.com/work-orders/new?type=repair&asset=AC&contact_id={contact_id}",
+    "prefill": {
+      "asset_type": "AC",
+      "issue": "Unit not cooling, clicking sound when starting",
+      "customer_address": "123 Main Street",
+      "priority": "normal"
+    }
+  }
+}
+```
+
+### Scenario 2: Appointment Scheduling
+**Trigger**: Customer wants to schedule or reschedule an appointment.
+
+**AI Response**:
+```json
+{
+  "scenario": "appointment_scheduling",
+  "confidence": 0.92,
+  "summary": "Customer wants to schedule technician visit.",
+  "recommended_action": {
+    "type": "schedule_appointment",
+    "label": "Schedule Appointment",
+    "url": "https://your-crm.example.com/appointments/new?contact_id={contact_id}"
+  }
+}
+```
 
 ## API Endpoints
 
 ### `POST /transcripts/{contact_id}/analyze`
-Analyze a transcript and return structured insights.
-
-**Request Body (optional):**
-```json
-{
-  "provider": "openai"  // Optional: "openai" (default)
-  
-}
-```
+Analyze transcript and detect scenario with recommended action.
 
 **Response:**
 ```json
 {
-  "contact_id": "test-contact-001",
-  "summary": "Customer called about a billing discrepancy on their account. Agent verified the issue and initiated a refund process.",
-  "sentiment": "neutral",
-  "key_topics": ["billing", "refund", "account verification"],
-  "action_items": [
-    "Process refund within 3-5 business days",
-    "Send confirmation email to customer"
-  ],
-  "satisfaction_score": 7.5,
+  "contact_id": "ac-workorder-002",
+  "scenario": "work_order_request",
+  "confidence": 0.95,
+  "summary": "Customer reports AC unit not cooling. Fan runs but no cold air. Clicking sound detected. Customer requested work order for technician visit.",
+  "recommended_action": {
+    "type": "create_work_order",
+    "label": "Create Work Order",
+    "url": "https://your-crm.example.com/work-orders/new?type=repair&asset=AC&contact_id=ac-workorder-002",
+    "prefill": {
+      "asset_type": "AC - Carrier (3 years old)",
+      "issue": "Fan runs but no cold air, clicking sound when starting",
+      "customer_address": "123 Main Street",
+      "priority": "normal"
+    }
+  },
   "analyzed_at": "2026-03-13T10:16:00Z"
 }
 ```
@@ -60,156 +90,102 @@ Chat with AI about the transcript.
 **Request Body:**
 ```json
 {
-  "message": "What was the customer's main issue?",
-  "conversation_id": "optional-session-id"  // For multi-turn conversations
+  "message": "What should I do next?",
+  "conversation_id": "optional-session-id"
 }
 ```
 
 **Response:**
 ```json
 {
-  "contact_id": "test-contact-001",
-  "response": "The customer's main issue was a billing discrepancy. They noticed an incorrect charge on their account and called to get it resolved.",
+  "contact_id": "ac-workorder-002",
+  "response": "Based on the conversation, you should create a work order for the customer. They have a Carrier AC unit (3 years old) that's not cooling - the fan runs but no cold air comes out, and there's a clicking sound. Their address is 123 Main Street. Click the 'Create Work Order' button to proceed.",
   "conversation_id": "conv-abc123"
 }
 ```
-
-## AI Provider Options
-
-| Provider | Env Variable | Model | Best For |
-|----------|--------------|-------|----------|
-| OpenAI | `OPENAI_API_KEY` | gpt-4o | High quality, fast |
-
 
 ## Configuration
 
 | Environment Variable | Default | Description |
 |---------------------|---------|-------------|
-| `AI_PROVIDER` | `openai` | AI provider: `openai`
+| `AI_PROVIDER` | `openai` | AI provider |
 | `OPENAI_API_KEY` | - | OpenAI API key |
 | `OPENAI_MODEL` | `gpt-4o` | OpenAI model name |
-| `OPENAI_BASE_URL` | `gpt-4o` | OpenAI model name |
-
+| `OPENAI_BASE_URL` | - | Custom OpenAI base URL (optional) |
+| `WORK_ORDER_BASE_URL` | `/work-orders` | Base URL for work order system |
 
 ## Implementation
 
-### Isolated Module Structure
-```
-src/
-├── ai_assistant/                    # Isolated AI module
-│   ├── __init__.py                  # Export main functions
-│   ├── base.py                      # AIProvider abstract base class
-│   ├── openai_provider.py           # OpenAI implementation
-│   ├── config.py                    # Configuration and factory
-│   ├── prompts.py                   # System prompts for analysis/chat
-│   └── models.py                    # Pydantic models for responses
-├── server/
-│   └── app.py                       # Add new endpoints
-```
-
-### AI Provider Interface (`src/ai_assistant/base.py`)
-```python
-from abc import ABC, abstractmethod
-
-class AIProvider(ABC):
-    @abstractmethod
-    def analyze(self, transcript: str) -> dict:
-        """Analyze transcript and return structured insights."""
-        pass
-    
-    @abstractmethod
-    def chat(self, transcript: str, message: str, history: list[dict] | None = None) -> str:
-        """Chat about the transcript, optionally with conversation history."""
-        pass
-```
-
 ### Analysis Prompt
 ```
-You are a call center quality analyst. Analyze this customer service call transcript and provide:
+You are an AI assistant for a call center. Analyze this customer service transcript and detect the scenario.
 
-1. A brief summary (2-3 sentences)
-2. Overall sentiment (positive/neutral/negative)
-3. Key topics discussed (3-5 topics)
-4. Action items or follow-ups needed
-5. Customer satisfaction score (1-10)
+SCENARIOS:
+1. work_order_request - Customer reports equipment/asset not working, needs repair
+2. appointment_scheduling - Customer wants to schedule/reschedule
 
-Transcript:
+TRANSCRIPT:
 ---
 {transcript}
 ---
 
 Respond in JSON format:
 {
-  "summary": "...",
-  "sentiment": "positive|neutral|negative",
-  "key_topics": ["topic1", "topic2", ...],
-  "action_items": ["action1", "action2", ...],
-  "satisfaction_score": 7.5
+  "scenario": "work_order_request|appointment_scheduling",
+  "confidence": 0.0-1.0,
+  "summary": "Brief summary of the issue (1-2 sentences)",
+  "extracted_info": {
+    "asset_type": "if applicable",
+    "issue_description": "if applicable", 
+    "customer_address": "if mentioned",
+    "priority": "urgent|normal|low"
+  }
 }
 ```
 
 ### Chat System Prompt
 ```
-You are a helpful assistant that answers questions about a customer service call transcript.
+You are a helpful AI assistant for call center agents. You help agents understand the customer conversation and suggest next actions.
 
-Here is the transcript:
+TRANSCRIPT:
 ---
 {transcript}
 ---
 
-Answer questions based only on the information in this transcript. If the answer is not in the transcript, say so.
+Help the agent with their questions. Be concise and actionable. If the customer needs a work order, remind the agent to create one.
 ```
 
-## Usage Examples
+## UI Display
 
-### Analyze a transcript
+### Analysis Result Card
+```
+┌─────────────────────────────────────────────────┐
+│ 🔍 AI Analysis                                  │
+├─────────────────────────────────────────────────┤
+│ DETECTED: Work Order Request                    │
+│                                                 │
+│ Customer reports AC unit not cooling.           │
+│ Fan runs but no cold air. Clicking sound.       │
+│                                                 │
+│ ┌─────────────────────────────────────────────┐ │
+│ │ 📋 Create Work Order                    [→] │ │
+│ │                                             │ │
+│ │ Asset: AC - Carrier (3 years old)           │ │
+│ │ Issue: Fan runs, no cold air, clicking      │ │
+│ │ Address: 123 Main Street                    │ │
+│ └─────────────────────────────────────────────┘ │
+└─────────────────────────────────────────────────┘
+```
+
+## Usage Example
+
 ```bash
-curl -X POST http://localhost:8999/transcripts/test-contact-001/analyze \
+# After running push-example-1.sh, analyze the transcript
+curl -X POST http://localhost:8999/transcripts/ac-workorder-002/analyze \
   -H "Content-Type: application/json"
-```
 
-### Chat about a transcript
-```bash
-curl -X POST http://localhost:8999/transcripts/test-contact-001/chat \
+# Chat about next steps
+curl -X POST http://localhost:8999/transcripts/ac-workorder-002/chat \
   -H "Content-Type: application/json" \
-  -d '{"message": "What was the customer asking about?"}'
+  -d '{"message": "What information do I need for the work order?"}'
 ```
-
-### Multi-turn conversation
-```bash
-# First message
-curl -X POST http://localhost:8999/transcripts/test-contact-001/chat \
-  -H "Content-Type: application/json" \
-  -d '{"message": "Summarize this call"}'
-
-# Follow-up (using conversation_id from previous response)
-curl -X POST http://localhost:8999/transcripts/test-contact-001/chat \
-  -H "Content-Type: application/json" \
-  -d '{"message": "What action items were mentioned?", "conversation_id": "conv-abc123"}'
-```
-
-## Dependencies
-
-Add to `pyproject.toml`:
-```toml
-dependencies = [
-    # ... existing
-    "openai>=1.0.0",           # OpenAI provider
-    # boto3 already present    # Bedrock provider (uses existing boto3)
-    "httpx>=0.25.0",           # Ollama provider (HTTP client)
-]
-```
-
-## Performance Considerations
-
-- **Caching**: Cache analysis results to avoid re-analyzing the same transcript
-- **Streaming**: For chat responses, consider SSE streaming for better UX
-- **Rate Limiting**: Implement rate limiting for AI endpoints to control costs
-- **Timeout**: Set reasonable timeouts for AI API calls (30-60 seconds)
-
-## Security Considerations
-
-- API keys should be stored in environment variables, never in code
-- Consider adding authentication to AI endpoints
-- Log AI usage for auditing and cost tracking
-- Sanitize transcript content before sending to AI providers

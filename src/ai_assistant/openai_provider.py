@@ -1,6 +1,7 @@
 """OpenAI implementation of AIProvider."""
 import json
 import logging
+import os
 from typing import Any
 
 from openai import OpenAI
@@ -9,6 +10,9 @@ from .base import AIProvider
 from .prompts import ANALYSIS_SYSTEM_PROMPT, ANALYSIS_USER_PROMPT, CHAT_SYSTEM_PROMPT
 
 log = logging.getLogger(__name__)
+
+# Base URL for work order system
+WORK_ORDER_BASE_URL = os.getenv("WORK_ORDER_BASE_URL", "/work-orders")
 
 
 class OpenAIProvider(AIProvider):
@@ -33,7 +37,7 @@ class OpenAIProvider(AIProvider):
         log.info("OpenAI provider initialized with model: %s", model)
 
     def analyze(self, transcript: str) -> dict[str, Any]:
-        """Analyze transcript and return structured insights."""
+        """Analyze transcript and return scenario with recommended action."""
         try:
             response = self.client.chat.completions.create(
                 model=self.model,
@@ -49,18 +53,22 @@ class OpenAIProvider(AIProvider):
             result = json.loads(content)
             
             # Validate required fields
-            required_fields = ["summary", "sentiment", "key_topics", "action_items", "satisfaction_score"]
+            required_fields = ["scenario", "confidence", "summary"]
             for field in required_fields:
                 if field not in result:
                     raise ValueError(f"Missing required field: {field}")
             
-            # Normalize sentiment
-            result["sentiment"] = result["sentiment"].lower()
-            if result["sentiment"] not in ("positive", "neutral", "negative"):
-                result["sentiment"] = "neutral"
+            # Normalize scenario
+            valid_scenarios = ("work_order_request", "appointment_scheduling")
+            if result["scenario"] not in valid_scenarios:
+                result["scenario"] = "work_order_request"
             
-            # Ensure satisfaction_score is within bounds
-            result["satisfaction_score"] = max(1.0, min(10.0, float(result["satisfaction_score"])))
+            # Ensure confidence is within bounds
+            result["confidence"] = max(0.0, min(1.0, float(result.get("confidence", 0.5))))
+            
+            # Ensure extracted_info exists
+            if "extracted_info" not in result:
+                result["extracted_info"] = {}
             
             return result
             

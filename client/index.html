@@ -315,30 +315,32 @@
            AI Features: Analyze Button & Chat Panel
            ============================================ */
         
-        /* Analyze Button (in chat header) */
+        /* Analyze Button (in chat header - white on green background) */
         .analyze-btn {
-            padding: 6px 12px;
-            font-size: 12px;
-            font-weight: 500;
+            padding: 8px 14px;
+            font-size: 13px;
+            font-weight: 600;
             border: none;
-            border-radius: 4px;
+            border-radius: 6px;
             cursor: pointer;
             display: flex;
             align-items: center;
             gap: 6px;
             transition: all 0.2s ease;
-            background: #10b981;
-            color: white;
+            background: rgba(255, 255, 255, 0.95);
+            color: #059669;
         }
 
         .analyze-btn:hover:not(:disabled) {
-            background: #059669;
+            background: white;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
         }
 
         .analyze-btn:disabled {
-            background: #9ca3af;
+            background: rgba(255, 255, 255, 0.5);
+            color: rgba(5, 150, 105, 0.5);
             cursor: not-allowed;
-            opacity: 0.7;
         }
 
         /* Main content wrapper for chat panel layout */
@@ -374,18 +376,17 @@
         }
 
         .chat-header {
-            padding: 12px 16px;
-            background: #fff;
-            border-bottom: 1px solid #e0e0e0;
+            padding: 14px 18px;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
             display: flex;
             justify-content: space-between;
             align-items: center;
         }
 
         .chat-header h3 {
-            font-size: 14px;
+            font-size: 16px;
             font-weight: 600;
-            color: #333;
+            color: white;
             display: flex;
             align-items: center;
             gap: 8px;
@@ -461,25 +462,26 @@
         }
 
         .chat-input-area {
-            padding: 12px 16px;
+            padding: 14px 18px;
             background: #fff;
             border-top: 1px solid #e0e0e0;
             display: flex;
-            gap: 8px;
+            gap: 10px;
         }
 
         .chat-input {
             flex: 1;
-            padding: 10px 14px;
-            border: 1px solid #ddd;
-            border-radius: 20px;
-            font-size: 13px;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 24px;
+            font-size: 14px;
             outline: none;
-            transition: border-color 0.2s;
+            transition: border-color 0.2s, box-shadow 0.2s;
         }
 
         .chat-input:focus {
-            border-color: #3b82f6;
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
         }
 
         .chat-input:disabled {
@@ -487,21 +489,22 @@
         }
 
         .chat-send-btn {
-            width: 36px;
-            height: 36px;
+            width: 44px;
+            height: 44px;
             border-radius: 50%;
-            background: #3b82f6;
+            background: #10b981;
             color: white;
             border: none;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: background 0.2s;
+            transition: all 0.2s;
         }
 
         .chat-send-btn:hover:not(:disabled) {
-            background: #2563eb;
+            background: #059669;
+            transform: scale(1.05);
         }
 
         .chat-send-btn:disabled {
@@ -559,6 +562,103 @@
             color: #333;
         }
 
+        /* Scenario badge */
+        .scenario-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #f0fdf4;
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: 1px solid #bbf7d0;
+        }
+
+        .scenario-icon {
+            font-size: 18px;
+        }
+
+        .scenario-label {
+            font-weight: 600;
+            color: #166534;
+            font-size: 14px;
+        }
+
+        .scenario-confidence {
+            margin-left: auto;
+            font-size: 11px;
+            color: #666;
+            background: #e5e7eb;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        /* Extracted info */
+        .extracted-info {
+            background: #f9fafb;
+            padding: 10px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+
+        .info-row {
+            padding: 4px 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            font-weight: 600;
+            color: #4b5563;
+            margin-right: 6px;
+        }
+
+        .priority-urgent {
+            color: #dc2626;
+            font-weight: 600;
+        }
+
+        /* Action button */
+        .action-section {
+            margin-top: 16px;
+        }
+
+        .action-button {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+            padding: 12px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.2s;
+            box-shadow: 0 2px 4px rgba(59, 130, 246, 0.3);
+        }
+
+        .action-button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(59, 130, 246, 0.4);
+        }
+
+        .action-icon {
+            font-size: 18px;
+        }
+
+        .action-label {
+            flex: 1;
+        }
+
+        .action-arrow {
+            font-size: 18px;
+            opacity: 0.8;
+        }
+
+        /* Legacy styles kept for backwards compatibility */
         .analysis-sentiment {
             display: inline-block;
             padding: 3px 10px;
@@ -712,14 +812,22 @@
             min-height: 0;
         }
 
+        /* Narrow screen: AI panel takes more space (75%) */
         .chat-panel {
             width: 100%;
-            height: 45%;
-            min-height: 200px;
+            height: 75%;
+            min-height: 300px;
             border-left: none;
             border-top: 1px solid #e0e0e0;
             display: flex;
             flex-direction: column;
+        }
+
+        /* Narrow screen: Transcript takes less space (25%) */
+        .transcript-area {
+            height: 25%;
+            max-height: 25%;
+            min-height: 120px;
         }
 
         .chat-messages {
@@ -773,14 +881,22 @@
                 flex-direction: row;
             }
 
+            /* Transcript takes 25% on wide screens */
             .transcript-area {
-                flex: 1;
+                flex: none;
+                width: 25%;
+                min-width: 200px;
+                max-width: 300px;
+                height: 100%;
+                max-height: none;
             }
 
+            /* AI panel takes 75% on wide screens */
             .chat-panel {
-                width: 320px;
-                min-width: 280px;
-                max-width: 380px;
+                flex: 1;
+                width: auto;
+                min-width: 400px;
+                max-width: none;
                 height: 100%;
                 border-left: 1px solid #e0e0e0;
                 border-top: none;
@@ -854,9 +970,9 @@
             <div class="chat-panel" id="chatPanel" role="complementary" aria-label="AI Chat">
                 <div class="chat-header">
                     <h3>🤖 AI Assistant</h3>
-                    <button class="analyze-btn" id="analyzeBtn" disabled aria-label="Analyze transcript">
-                        <span>📊</span>
-                        <span class="btn-text">Analyze</span>
+                    <button class="analyze-btn" id="analyzeBtn" disabled aria-label="AI Suggestion">
+                        <span>💡</span>
+                        <span class="btn-text">Suggest</span>
                     </button>
                 </div>
                 <div class="chat-messages" id="chatMessages">
@@ -1445,59 +1561,82 @@
                 typingIndicator.remove();
             }
 
-            const sentimentClass = analysis.sentiment?.toLowerCase() || 'neutral';
-            const scorePercent = ((analysis.satisfaction_score || 5) / 10) * 100;
+            const scenario = analysis.scenario || 'work_order_request';
+            const confidence = Math.round((analysis.confidence || 0) * 100);
+            const info = analysis.extracted_info || {};
+            const action = analysis.recommended_action;
+            
+            // Scenario display names and icons
+            const scenarioDisplay = {
+                'work_order_request': { icon: '🔧', label: 'Work Order Request' },
+                'appointment_scheduling': { icon: '📅', label: 'Appointment Scheduling' }
+            };
+            const scenarioInfo = scenarioDisplay[scenario] || scenarioDisplay['work_order_request'];
             
             const cardEl = document.createElement('div');
             cardEl.className = 'chat-message analysis-card';
-            cardEl.innerHTML = `
+            
+            let html = `
                 <div class="analysis-card-header">
-                    📊 Transcript Analysis
+                    🔍 AI Analysis
                 </div>
                 <div class="analysis-card-body">
+                    <div class="analysis-section">
+                        <h4>Detected Scenario</h4>
+                        <div class="scenario-badge">
+                            <span class="scenario-icon">${scenarioInfo.icon}</span>
+                            <span class="scenario-label">${scenarioInfo.label}</span>
+                            <span class="scenario-confidence">${confidence}% confidence</span>
+                        </div>
+                    </div>
+                    
                     <div class="analysis-section">
                         <h4>Summary</h4>
                         <p class="analysis-summary">${escapeHtml(analysis.summary || 'No summary available')}</p>
                     </div>
-                    
-                    <div class="analysis-section">
-                        <h4>Sentiment</h4>
-                        <span class="analysis-sentiment ${sentimentClass}">
-                            ${capitalizeFirst(analysis.sentiment || 'Unknown')}
-                        </span>
-                    </div>
-                    
-                    <div class="analysis-section">
-                        <h4>Key Topics</h4>
-                        <div class="analysis-topics">
-                            ${(analysis.key_topics || []).map(topic => 
-                                `<span class="topic-tag">${escapeHtml(topic)}</span>`
-                            ).join('')}
-                        </div>
-                    </div>
-                    
-                    <div class="analysis-section">
-                        <h4>Action Items</h4>
-                        ${(analysis.action_items || []).length > 0 ? `
-                            <ul class="analysis-actions">
-                                ${analysis.action_items.map(item => 
-                                    `<li>${escapeHtml(item)}</li>`
-                                ).join('')}
-                            </ul>
-                        ` : '<p style="color: #666; font-size: 12px;">No action items identified</p>'}
-                    </div>
-                    
-                    <div class="analysis-section">
-                        <h4>Satisfaction Score</h4>
-                        <div class="satisfaction-score">
-                            <span class="score-value">${(analysis.satisfaction_score || 0).toFixed(1)}/10</span>
-                            <div class="score-bar">
-                                <div class="score-fill" style="width: ${scorePercent}%"></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
             `;
+            
+            // Show extracted info if available
+            if (info.asset_type || info.issue_description || info.customer_address) {
+                html += `
+                    <div class="analysis-section">
+                        <h4>Extracted Information</h4>
+                        <div class="extracted-info">
+                `;
+                if (info.asset_type) {
+                    html += `<div class="info-row"><span class="info-label">Asset:</span> ${escapeHtml(info.asset_type)}</div>`;
+                }
+                if (info.issue_description) {
+                    html += `<div class="info-row"><span class="info-label">Issue:</span> ${escapeHtml(info.issue_description)}</div>`;
+                }
+                if (info.customer_address) {
+                    html += `<div class="info-row"><span class="info-label">Address:</span> ${escapeHtml(info.customer_address)}</div>`;
+                }
+                if (info.priority) {
+                    const priorityClass = info.priority === 'urgent' ? 'priority-urgent' : '';
+                    html += `<div class="info-row"><span class="info-label">Priority:</span> <span class="${priorityClass}">${capitalizeFirst(info.priority)}</span></div>`;
+                }
+                html += `
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Show recommended action button if available
+            if (action) {
+                html += `
+                    <div class="analysis-section action-section">
+                        <a href="${escapeHtml(action.url)}" class="action-button" target="_blank">
+                            <span class="action-icon">📋</span>
+                            <span class="action-label">${escapeHtml(action.label)}</span>
+                            <span class="action-arrow">→</span>
+                        </a>
+                    </div>
+                `;
+            }
+            
+            html += `</div>`;
+            cardEl.innerHTML = html;
             
             chatMessages.appendChild(cardEl);
             chatMessages.scrollTop = chatMessages.scrollHeight;
@@ -1509,7 +1648,7 @@
             // Update button state
             isAnalyzing = true;
             const originalContent = analyzeBtn.innerHTML;
-            analyzeBtn.innerHTML = '<span class="spinner"></span><span class="btn-text">Analyzing...</span>';
+            analyzeBtn.innerHTML = '<span class="spinner"></span><span class="btn-text">Thinking...</span>';
             updateAIButtonsState();
             
             // Show typing indicator in chat

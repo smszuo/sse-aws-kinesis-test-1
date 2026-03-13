@@ -1,7 +1,9 @@
 """AI Transcript Analysis & Chat API routes."""
 import logging
+import os
 import uuid
 from datetime import datetime, timezone
+from urllib.parse import urlencode
 
 from fastapi import APIRouter, HTTPException
 
@@ -10,6 +12,8 @@ from src.ai_assistant import (
     get_ai_provider,
     AnalysisRequest,
     AnalysisResponse,
+    ExtractedInfo,
+    RecommendedAction,
     ChatRequest,
     ChatResponse,
 )
@@ -17,6 +21,10 @@ from src.ai_assistant import (
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/transcripts", tags=["AI"])
+
+# Configuration
+WORK_ORDER_BASE_URL = os.getenv("WORK_ORDER_BASE_URL", "/work-orders")
+APPOINTMENTS_BASE_URL = os.getenv("APPOINTMENTS_BASE_URL", "/appointments")
 
 # In-memory conversation store for multi-turn chat
 _conversation_store: dict[str, list[dict[str, str]]] = {}
@@ -42,12 +50,58 @@ def _get_transcript_text(contact_id: str) -> str:
     return "\n".join(lines)
 
 
+def _build_recommended_action(
+    scenario: str,
+    contact_id: str,
+    extracted_info: dict,
+) -> RecommendedAction | None:
+    """Build recommended action based on detected scenario."""
+    
+    if scenario == "work_order_request":
+        # Build work order URL with prefill data
+        params = {"contact_id": contact_id, "type": "repair"}
+        prefill = {}
+        
+        if extracted_info.get("asset_type"):
+            params["asset"] = extracted_info["asset_type"]
+            prefill["asset_type"] = extracted_info["asset_type"]
+        
+        if extracted_info.get("issue_description"):
+            prefill["issue"] = extracted_info["issue_description"]
+        
+        if extracted_info.get("customer_address"):
+            prefill["customer_address"] = extracted_info["customer_address"]
+        
+        if extracted_info.get("priority"):
+            prefill["priority"] = extracted_info["priority"]
+        
+        url = f"{WORK_ORDER_BASE_URL}/new?{urlencode(params)}"
+        
+        return RecommendedAction(
+            type="create_work_order",
+            label="Create Work Order",
+            url=url,
+            prefill=prefill if prefill else None,
+        )
+    
+    elif scenario == "appointment_scheduling":
+        url = f"{APPOINTMENTS_BASE_URL}/new?contact_id={contact_id}"
+        return RecommendedAction(
+            type="schedule_appointment",
+            label="Schedule Appointment",
+            url=url,
+            prefill=None,
+        )
+    
+    return None
+
+
 @router.post("/{contact_id}/analyze", response_model=AnalysisResponse)
 async def analyze_transcript(
     contact_id: str,
     request: AnalysisRequest | None = None,
 ):
-    """Analyze a transcript and return structured insights."""
+    """Analyze a transcript and detect scenario with recommended action."""
     provider_name = request.provider if request else "openai"
     
     try:
@@ -55,13 +109,30 @@ async def analyze_transcript(
         ai_provider = get_ai_provider(provider_name)
         analysis = ai_provider.analyze(transcript_text)
         
+        # Build extracted info
+        raw_info = analysis.get("extracted_info", {})
+        extracted_info = ExtractedInfo(
+            asset_type=raw_info.get("asset_type"),
+            issue_description=raw_info.get("issue_description"),
+            customer_address=raw_info.get("customer_address"),
+            priority=raw_info.get("priority", "normal"),
+            work_order_number=raw_info.get("work_order_number"),
+        )
+        
+        # Build recommended action
+        recommended_action = _build_recommended_action(
+            scenario=analysis["scenario"],
+            contact_id=contact_id,
+            extracted_info=raw_info,
+        )
+        
         return AnalysisResponse(
             contact_id=contact_id,
+            scenario=analysis["scenario"],
+            confidence=analysis["confidence"],
             summary=analysis["summary"],
-            sentiment=analysis["sentiment"],
-            key_topics=analysis["key_topics"],
-            action_items=analysis["action_items"],
-            satisfaction_score=analysis["satisfaction_score"],
+            extracted_info=extracted_info,
+            recommended_action=recommended_action,
             analyzed_at=datetime.now(timezone.utc),
         )
     except HTTPException:

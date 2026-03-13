@@ -2,7 +2,14 @@
 from .base import AIProvider
 from .openai_provider import OpenAIProvider
 from .config import get_ai_provider
-from .models import AnalysisRequest, AnalysisResponse, ChatRequest, ChatResponse
+from .models import (
+    AnalysisRequest,
+    AnalysisResponse,
+    ExtractedInfo,
+    RecommendedAction,
+    ChatRequest,
+    ChatResponse,
+)
 
 __all__ = [
     "AIProvider",
@@ -10,6 +17,8 @@ __all__ = [
     "get_ai_provider",
     "AnalysisRequest",
     "AnalysisResponse",
+    "ExtractedInfo",
+    "RecommendedAction",
     "ChatRequest",
     "ChatResponse",
 ]

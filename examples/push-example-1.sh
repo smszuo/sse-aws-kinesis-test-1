@@ -42,7 +42,10 @@ curl -X POST http://localhost:8999/push \
     "end_ms": 12000,
     "timestamp_ms": 1710320005000
   }'
-sleep 3
+
+# propmt user to use AI to get next action
+echo "Please use AI to get next action"
+sleep 30
 
 # Customer: More details
 curl -X POST http://localhost:8999/push \
